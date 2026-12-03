@@ -3,6 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- home-screen-webapp -->
+<meta name="theme-color" content="#0f0c29">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MD 브리핑">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="icon" sizes="32x32" href="./favicon.ico">
+<link rel="manifest" href="./manifest.webmanifest">
+<script>
+  if (navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches) {
+    const viewport = document.querySelector('meta[name="viewport"]');
+    viewport.content += ', viewport-fit=cover';
+    document.documentElement.classList.add('standalone');
+  }
+</script>
+<style>
+  html.standalone {
+    --safe-top: env(safe-area-inset-top, 0px);
+    scroll-padding-top: var(--safe-top);
+    background: #0f0c29;
+  }
+  .standalone body {
+    padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+  .standalone body::before {
+    content: ''; position: fixed; z-index: 100; inset: 0 0 auto;
+    height: var(--safe-top); background: #0f0c29; pointer-events: none;
+  }
+  .standalone body > header { padding-top: calc(18px + var(--safe-top)); }
+  .standalone .nav-bar { top: calc(8px + var(--safe-top)); }
+  @media (max-width: 600px) {
+    .standalone body > header { padding-top: calc(16px + var(--safe-top)); }
+    .standalone .nav-bar { top: var(--safe-top); }
+  }
+</style>
+<!-- /home-screen-webapp -->
 <title>무신사 남성 캐주얼 MD 브리핑 — 2026년 12월 03일</title>
 
 <style>
