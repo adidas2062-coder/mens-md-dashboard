@@ -1318,8 +1318,9 @@ function measureSectionNavMore() {
 
 // iframe(srcdoc·sandbox)에서는 주소 기록이 막힐 수 있어 실패해도 이동은 계속한다.
 // keep이 참이면 새 기록을 남겨, 뒤로 가기로 누른 인사이트 목록에 돌아오게 한다.
-function rememberHash(id, keep) {
-  try { history[keep ? 'pushState' : 'replaceState'](null, '', '#' + id); } catch (error) {}
+// 보던 곳은 기록(state)에만 적고 주소에는 꼬리를 남기지 않는다. 주소를 저장하거나 다시 열면 늘 인사이트부터 나온다.
+function rememberPlace(id, keep) {
+  try { history[keep ? 'pushState' : 'replaceState'](id ? {place: id} : null, '', location.href.split('#')[0]); } catch (error) {}
 }
 function topSection(element) {
   let found = null;
@@ -1402,7 +1403,7 @@ function followSectionLink(event, target) {
   event.preventDefault();
   const panel = target.closest('.main-panel');
   if (panel?.hidden) switchMainPanel(panel.id);
-  rememberHash(target.id, !!event.currentTarget.closest('.daily-highlights'));
+  rememberPlace(target.id, !!event.currentTarget.closest('.daily-highlights'));
   goToSection(target, true);
   const focusable = target.querySelector(':scope > summary') || target;
   focusable.focus({preventScroll: true});
@@ -1683,7 +1684,7 @@ function keepTopTabInView(tab) {
 function activateTopTab(tab) {
   const panelId = tab.getAttribute('aria-controls');
   switchMainPanel(panelId);
-  rememberHash(panelId);
+  rememberPlace(panelId);
   // 아래로 내려온 상태에서 탭을 바꾸면 새 탭의 첫머리부터 보여준다.
   const panel = document.getElementById(panelId);
   if (panel.getBoundingClientRect().top < navEdge()) panel.scrollIntoView({block: 'start'});
@@ -1709,19 +1710,34 @@ topTabs.forEach((tab, index) => {
     activateTopTab(topTabs[next]);
   });
 });
-// 합치거나 옮긴 화면의 예전 주소. 저장해 둔 링크로 들어와도 새 자리를 연다.
-const movedLinks = {'tools-panel': 'ranking-panel', 'today-products': 'musinsa-ranking', 'fashion-news': 'news-panel', 'steady': 'steady-alert'};
-// 처음 연 주소와 이후 주소 변경을 같은 방식으로 처리한다.
-function openLocationHash() {
-  const asked = location.hash.slice(1), moved = movedLinks[asked];
-  const linked = document.getElementById(moved || asked);
-  if (moved && linked) rememberHash(moved);
-  const panel = linked?.closest('.main-panel');
+// 아이폰 위젯이 여는 자리. 새로 들어온 주소 가운데 이 꼬리만 그 위치를 연다.
+const widgetPlaces = ["daily-highlights", "rank-movers", "md-actions"];
+function openPlace(id) {
+  const target = document.getElementById(id);
+  const panel = target?.closest('.main-panel');
   switchMainPanel(panel ? panel.id : 'insight-panel');
-  if (panel && linked !== panel) goToSection(linked, false);
+  if (panel && target !== panel) goToSection(target, false);
 }
-openLocationHash();
-window.addEventListener('hashchange', openLocationHash);
+// 새로 들어오거나 새로 고치면 인사이트 맨 위, 다른 페이지에서 뒤로 돌아오면 보던 곳을 연다.
+function openFirstPlace() {
+  const type = performance.getEntriesByType('navigation')[0]?.type;
+  const asked = location.hash.slice(1);
+  if (type === 'back_forward') { openPlace(history.state?.place || asked); return; }
+  const place = type !== 'reload' && widgetPlaces.includes(asked) ? asked : '';
+  // 브라우저가 예전 스크롤 위치로 되돌리지 않게 여는 동안만 막는다. 계속 막으면 뒤로 가기에서 보던 자리를 잃는다.
+  history.scrollRestoration = 'manual';
+  window.addEventListener('load', () => setTimeout(() => { history.scrollRestoration = 'auto'; }), {once: true});
+  rememberPlace(place);
+  openPlace(place);
+  if (!place) window.scrollTo(0, 0);
+}
+openFirstPlace();
+// 화면 안에서 뒤로·앞으로 가거나 열린 화면의 주소 꼬리만 바뀐 경우.
+window.addEventListener('popstate', () => {
+  const asked = location.hash.slice(1);
+  if (asked) rememberPlace(asked);
+  openPlace(history.state?.place);
+});
 </script>
 </body>
 </html>
