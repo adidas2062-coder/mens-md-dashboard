@@ -251,8 +251,6 @@
   .news-more { margin:0 0 4px;font-size:13px; } .news-more a { display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--accent); }
   .news-sources { margin:-10px 0 16px; }
   .news-rest>summary { cursor:pointer;display:flex;align-items:center;min-height:44px;font-size:13px;font-weight:600;color:var(--accent); }
-  .top-tab[data-group]::before { content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--group-color);margin-right:5px;vertical-align:middle;flex:none; }
-  .top-tab[data-group].active { color:var(--group-color);border-bottom-color:var(--group-color); }
 
 
   .section-lead { font-size:14px;color:var(--muted);margin-bottom:10px;word-break:keep-all; }
@@ -568,7 +566,7 @@
 
   body { font-family:"Briefing Sans","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased; }
   *,*::before,*::after { border-radius:0 !important; }
-  .top-tab[data-group]::before,.section-nav a[data-group]::before { border-radius:50% !important; }
+  .section-nav a[data-group]::before { border-radius:50% !important; }
   .nav-bar { box-shadow:none;border-color:var(--rule); }
   .section { box-shadow:none; }
   .nav-item:hover { color:var(--accent-ink);border-bottom-color:var(--accent); }
@@ -635,7 +633,7 @@
   .nav-bar { background:var(--ink);border:0;box-shadow:none;top:0; }
   .nav-item { color:#d6d4cb; }
   .nav-item:hover { color:#fff;border-bottom-color:var(--signal); }
-  .top-tab.active,.top-tab[data-group].active { color:#fff;border-bottom:3px solid var(--signal); }
+  .top-tab.active { color:#fff;border-bottom:3px solid var(--signal); }
   .nav-bar [data-group="결론"] { --group-color:#b6c27c; } .nav-bar [data-group="랭킹"] { --group-color:#bba3d8; }
   .nav-bar [data-group="가격"] { --group-color:#e6a06b; } .nav-bar [data-group="트렌드"] { --group-color:#74bcbd; }
   .nav-bar [data-group="참고·제안"] { --group-color:#aeaca3; }
@@ -675,15 +673,23 @@
     .container > .main-panel { padding-top:24px; }
     .nav-bar nav { flex:none; }
     .nav-inner { flex-direction:column;overflow:visible;padding:0 12px; }
-    .nav-item { min-height:44px;padding:8px 14px;font-size:15px;border-bottom:0;border-left:3px solid transparent; }
-    .top-tab.active,.top-tab[data-group].active { border-bottom:0;border-left:3px solid var(--signal);background:#2a2b27; }
+    /* 큰 탭: 16px 굵게, 선택은 연두 세로선과 바탕(진한 표시는 큰 탭만). */
+    .nav-inner { gap:2px; }
+    .nav-item { min-height:46px;padding:8px 14px;font-size:16px;font-weight:600;letter-spacing:-.01em;border-bottom:0;border-left:3px solid transparent; }
+    .top-tab.active { border-bottom:0;border-left:3px solid var(--signal);background:#2a2b27; }
     .nav-item:hover { border-bottom-color:transparent;border-left-color:#77786f; }
-    .section-nav-row { flex-direction:column;margin:14px 12px 0;padding-top:10px; }
-    .section-nav { flex-direction:column;overflow:visible;padding:0;gap:0; }
-    .section-nav a { min-height:36px;padding:6px 14px;font-size:13px;border-left:3px solid transparent; }
-    .section-nav a[aria-current] { box-shadow:none;border-left-color:var(--signal); }
-    .section-nav a.group-start { margin:10px 0 0; }
-    .section-nav a.group-start::after { left:14px;right:14px;top:-6px;bottom:auto;width:auto;height:1px; }
+    /* 작은 탭: 선택한 큰 탭 바로 아래에 들여 펼친다. 순서(DOM)는 탭 목록 뒤 그대로라 탭 목록 구조와 키보드 순서는
+       바뀌지 않고, 자리만 section_nav.JS의 placeSectionNav가 선택 탭 아래로 옮기고 그만큼 다음 탭을 내린다. */
+    .top-tab.active { margin-bottom:var(--sub-space,0px); }
+    .nav-item { transition-property:color,background-color,border-color; }
+    .section-nav-row { position:absolute;left:12px;right:12px;top:var(--sub-top,0px);max-height:var(--sub-max,none);box-sizing:border-box;
+      flex-direction:column;margin:0;padding:2px 0 12px;border-top:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#55564f var(--ink); }
+    .section-nav { flex-direction:column;overflow:visible;padding:2px 0;gap:0;margin-left:17px;border-left:1px solid #45463f; }
+    .section-nav a { min-height:30px;padding:4px 10px 4px 13px;margin-left:-1px;font-size:13px;font-weight:400;line-height:1.4;color:#a8a69d;border-left:2px solid transparent; }
+    .section-nav a:hover { color:#fff;border-left-color:#77786f; }
+    .section-nav a[aria-current] { background:transparent;box-shadow:none;color:#fff;font-weight:600;border-left-color:#d6d4cb; }
+    .section-nav a.group-start { margin:9px 0 0 -1px; }
+    .section-nav a.group-start::after { left:13px;right:10px;top:-5px;bottom:auto;width:auto;height:1px;background:#3a3b37; }
     .section-nav-more { display:none !important; }
     .main-panel,[data-nav],#daily-highlights,.today-action[id],#today-new-entries { scroll-margin-top:calc(24px + var(--safe-top,0px)); }
     .group-title + [data-nav],.collection-calendar [data-nav] { scroll-margin-top:calc(56px + var(--safe-top,0px)); }
@@ -733,7 +739,7 @@
     <a id="tools-tab" class="nav-item top-tab" role="tab" aria-selected="false" aria-controls="tools-panel" tabindex="-1" href="#tools-panel">분석 도구</a>
     <a id="weekly-tab" class="nav-item top-tab" role="tab" aria-selected="false" aria-controls="weekly-panel" tabindex="-1" href="#weekly-summary">주간 브리핑</a>
     <a id="prediction-tab" class="nav-item top-tab" role="tab" aria-selected="false" aria-controls="prediction-panel" tabindex="-1" href="#predictions">예측 기록</a>
-    <a id="news-tab" class="nav-item top-tab" role="tab" aria-selected="false" aria-controls="news-panel" tabindex="-1" href="#news-panel" data-group="트렌드">뉴스</a>
+    <a id="news-tab" class="nav-item top-tab" role="tab" aria-selected="false" aria-controls="news-panel" tabindex="-1" href="#news-panel">뉴스</a>
     <a id="usage-tab" class="nav-item top-tab" role="tab" aria-selected="false" aria-controls="usage-panel" tabindex="-1" href="#usage-panel">활용 방법</a>
 
   </div></nav>
@@ -1323,11 +1329,11 @@ function navLine() {
 }
 function centerSectionLink(link) {
   if (railLayout.matches) {
-    // 색인 안에서만 위아래로 밀어 현재 위치를 보이게 둔다.
-    const box = navBar.getBoundingClientRect(), item = link.getBoundingClientRect();
-    if (item.top < box.top + 60 || item.bottom > box.bottom - 20) {
-      navBar.scrollTo({top: navBar.scrollTop + item.top - box.top - box.height / 2,
-                       behavior: reduceMotion.matches ? 'auto' : 'smooth'});
+    // 작은 탭 목록 안에서만 위아래로 밀어 현재 위치를 보이게 둔다. 큰 탭은 움직이지 않는다.
+    const list = sectionNav.parentElement, box = list.getBoundingClientRect(), item = link.getBoundingClientRect();
+    if (item.top < box.top + 8 || item.bottom > box.bottom - 12) {
+      list.scrollTo({top: list.scrollTop + item.top - box.top - (box.height - item.height) / 2,
+                     behavior: reduceMotion.matches ? 'auto' : 'smooth'});
     }
     return;
   }
@@ -1413,10 +1419,35 @@ function buildSectionNav(panel) {
   }));
   sectionNav.hidden = !navTargets.length;
   sectionNav.scrollLeft = 0;
+  sectionNav.parentElement.scrollTop = 0;
   measureNav();
   updateSection();
 }
+// 넓은 화면: 작은 탭 목록을 선택한 큰 탭 바로 아래에 두고, 그 높이만큼 다음 큰 탭을 내린다.
+// 큰 탭이 모두 색인 안에 보이도록 목록 높이는 남는 자리까지만 쓰고 넘치면 목록 안에서 스크롤한다.
+const SUB_MIN_HEIGHT = 160;
+function placeSectionNav() {
+  const active = navBar.querySelector('.top-tab.active');
+  const style = navBar.style;
+  if (!railLayout.matches || !active || sectionNav.hidden) {
+    ['--sub-top', '--sub-space', '--sub-max'].forEach(name => style.removeProperty(name));
+    return;
+  }
+  const list = sectionNav.parentElement, tabs = active.parentElement;
+  const listPad = parseFloat(getComputedStyle(list).paddingTop) + parseFloat(getComputedStyle(list).paddingBottom);
+  const barPad = parseFloat(getComputedStyle(navBar).paddingTop) + parseFloat(getComputedStyle(navBar).paddingBottom);
+  const space = parseFloat(getComputedStyle(active).marginBottom) || 0;
+  // 페이지 맨 위에서는 머리 아래에서 색인이 시작하므로, 그때도 큰 탭이 모두 보이는 높이로 잡는다.
+  // 스크롤해도 다시 재지 않아 색인이 흔들리지 않는다.
+  const start = Math.max(navBar.parentElement.getBoundingClientRect().top + window.scrollY, 0);
+  const free = Math.min(navBar.clientHeight, window.innerHeight - start) - barPad - (tabs.offsetHeight - space);
+  const height = Math.ceil(Math.min(sectionNav.offsetHeight + listPad, Math.max(free, SUB_MIN_HEIGHT)));
+  style.setProperty('--sub-space', height + 'px');
+  style.setProperty('--sub-max', height + 'px');
+  style.setProperty('--sub-top', (active.offsetTop + active.offsetHeight) + 'px');
+}
 function measureNav() {
+  placeSectionNav();
   measureSectionNavMore();
   document.documentElement.style.setProperty('--nav-height', navBar.offsetHeight + 'px');
   scheduleSection();
@@ -1426,6 +1457,8 @@ function setRailOrientation() {
 }
 setRailOrientation();
 railLayout.addEventListener('change', () => { setRailOrientation(); measureNav(); });
+// 글꼴이 늦게 들어와 큰 탭 높이가 바뀌어도 작은 탭 자리를 다시 맞춘다.
+document.fonts?.ready.then(measureNav);
 window.addEventListener('resize', () => {
   measureNav();
   const link = sectionNav.querySelector('[aria-current]');
